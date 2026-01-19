@@ -1,0 +1,28 @@
+server:
+  port: 8081
+
+spring:
+  application:
+    name: auth-service
+
+  datasource:
+    url: jdbc:postgresql://localhost:5432/opsflow_auth
+    username: opsflow
+    password: opsflow123
+
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    show-sql: true
+    properties:
+      hibernate:
+        format_sql: true
+
+  flyway:
+    enabled: true
+    baseline-on-migrate: true
+
+jwt:
+  secret: opsflow-super-secure-jwt-secret-key-256-bits-minimum
+  access-token-expiration: 900000      # 15 min
+  refresh-token-expiration: 604800000   # 7 days
