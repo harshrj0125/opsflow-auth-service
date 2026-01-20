@@ -34,4 +34,10 @@ public class GlobalExceptionHandler {
         return Map.of("error", ex.getMessage());
     }
 
+    @ResponseStatus(HttpStatus.UNAUTHORIZED)
+    @ExceptionHandler(InvalidTokenException.class)
+    public Map<String, String> handleInvalidToken(InvalidTokenException ex) {
+        return Map.of("error", ex.getMessage());
+    }
+
 }

@@ -9,4 +9,7 @@ public interface AuthService {
 
     UUID register(String email, String password, Role role);
     LoginResponse login(String email, String password);
+    String refreshAccessToken(String refreshToken);
+    void logout(String refreshToken);
+    UUID validateTokenAndGetUser(String token);
 }

@@ -6,6 +6,7 @@ import com.opsflow.auth.domain.UserAuth;
 import com.opsflow.auth.dto.LoginResponse;
 import com.opsflow.auth.exception.EmailAlreadyExistsException;
 import com.opsflow.auth.exception.InvalidCredentialsException;
+import com.opsflow.auth.exception.InvalidTokenException;
 import com.opsflow.auth.repository.RefreshTokenRepository;
 import com.opsflow.auth.repository.UserAuthRepository;
 import com.opsflow.auth.util.JwtUtil;
@@ -76,6 +77,42 @@ public class AuthServiceImpl implements AuthService {
 
         return new LoginResponse(accessToken, refreshTokenValue);
     }
+
+    @Override
+    public String refreshAccessToken(String refreshTokenValue) {
+
+        var token = refreshTokenRepo.findByToken(refreshTokenValue)
+                .orElseThrow(() -> new InvalidTokenException("Invalid refresh token"));
+
+        if (token.getRevoked()) {
+            throw new InvalidTokenException("Token revoked");
+        }
+
+        if (token.getExpiry().isBefore(LocalDateTime.now())) {
+            throw new InvalidTokenException("Refresh token expired");
+        }
+
+        var user = userRepo.findById(token.getUserId())
+                .orElseThrow(() -> new InvalidTokenException("User not found"));
+
+        return jwtUtil.generateAccessToken(user.getId(), user.getRole());
+    }
+
+    @Override
+    public void logout(String refreshTokenValue) {
+
+        var token = refreshTokenRepo.findByToken(refreshTokenValue)
+                .orElseThrow(() -> new InvalidTokenException("Invalid refresh token"));
+
+        token.setRevoked(true);
+        refreshTokenRepo.save(token);
+    }
+
+    @Override
+    public UUID validateTokenAndGetUser(String token) {
+        return jwtUtil.validateAndExtractUserId(token);
+    }
+
 
 }
 
